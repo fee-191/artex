@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Metadata } from "next";
 
+import { CustomBackdrop } from "@/components/custom-backdrop";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               navbarStyle={navbar_style}
               font={font}
             >
+              <CustomBackdrop />
               {children}
               <Toaster />
             </PreferencesStoreProvider>

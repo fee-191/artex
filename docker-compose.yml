@@ -59,6 +59,8 @@ services:
       # The panel stays off egress-net, where every task proxy and any
       # container an operator attaches would reach :8787 and :8788.
       - capture-net
+      # Shared LLM gateway (litellm-proxy), external network — see infra-llm.
+      - llm-net
     environment:
       # Parts, not a pasted URL. PostgresDSN percent-encodes the password, so a
       # value with / ? % @ : or a space still connects. ARTEX_PG_DSN, when set,
@@ -212,6 +214,9 @@ services:
     profiles: ["build-only"]
 
 networks:
+  llm-net:
+    external: true
+    name: llm-net
   runner-net:
     internal: true
   egress-net:

@@ -1,5 +1,25 @@
 <div align="center">
 
+<img src=".github/assets/avatar-toc-xanh.gif" width="200" alt="avatar" />
+
+# ARTEX · Fee Custom
+
+Bản fork cá nhân mình dùng nội bộ.
+
+Thêm vào so với bản gốc:
+
+- Theme **Custom**: upload ảnh/video làm nền và mascot, chỉnh độ trong suốt panel, kéo và thu phóng mascot.
+- Trang **Hướng dẫn dùng ARTEX** tiếng Việt ngay trong app.
+- Vài chỉnh nhỏ cho hạ tầng của mình.
+
+Fork từ [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), giữ nguyên giấy phép AGPL-3.0. Phần README gốc ở dưới.
+
+</div>
+
+---
+
+<div align="center">
+
 <img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
 
 # ARTEX

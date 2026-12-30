@@ -1,0 +1,351 @@
+/* Custom theme mode — a 4th personalization mode alongside Light/Dark/System.
+   Everything here is scoped under [data-theme-mode="custom"] so it has zero
+   effect on the other 3 modes. The decorative scene (stars/petals/skyline) is
+   drawn with plain CSS/SVG shapes authored for this fork — no third-party
+   artwork is bundled. A user who uploads their own background/mascot image
+   (stored client-side only, see custom-theme-assets.ts) overrides this scene. */
+
+[data-theme-mode="custom"] {
+  color-scheme: dark;
+}
+
+/* Neutral dark (charcoal) surfaces: the uploaded wallpaper should be the color,
+   not the chrome. Surfaces are desaturated near-black so translucent panels read
+   as neutral glass over any background. Accent tokens (--primary/--ring/charts)
+   are intentionally NOT set here, so they fall through to the base .dark palette
+   (a clean near-white accent) or whichever Theme Preset the operator picks. */
+:root.dark[data-theme-mode="custom"] {
+  --background: #0d0e12;
+  --foreground: #e8e9ee;
+  --card: #15161b;
+  --card-foreground: var(--foreground);
+  --popover: #191a20;
+  --popover-foreground: var(--foreground);
+  --secondary: #24262e;
+  --secondary-foreground: #e8e9ee;
+  --muted: #1d1f26;
+  --muted-foreground: #a3a7b3;
+  --accent: #2a2d37;
+  --accent-foreground: #e8e9ee;
+  --border: #2c2f3a;
+  --input: #3a3d49;
+  --sidebar: #111217;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: #e8e9ee;
+  --sidebar-border: var(--border);
+}
+
+.custom-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0b0a1f 0%, #1a1240 35%, #3a1f56 65%, #5a2a63 100%);
+}
+
+.custom-scene__custom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.custom-scene__dim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 8, 30, 0.35) 0%, rgba(10, 8, 30, 0.55) 100%);
+}
+
+.custom-scene__moon {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff7e0 0%, #ffe9a8 45%, #f6c9707a 100%);
+  box-shadow: 0 0 60px 18px rgba(255, 233, 168, 0.35);
+}
+
+.custom-scene__star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #ffffff;
+  animation: custom-twinkle 3.2s ease-in-out infinite;
+}
+
+.custom-scene__petal {
+  position: absolute;
+  top: -5%;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, #ffc1d9, #ff8fb3);
+  border-radius: 70% 30% 65% 35% / 60% 40% 60% 40%;
+  opacity: 0.85;
+  animation: custom-fall linear infinite;
+}
+
+.custom-scene__skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background:
+    linear-gradient(0deg, rgba(5, 4, 18, 0.95) 0%, rgba(5, 4, 18, 0.0) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(8, 6, 24, 0.9) 0px,
+      rgba(8, 6, 24, 0.9) 38px,
+      rgba(20, 16, 46, 0.9) 38px,
+      rgba(20, 16, 46, 0.9) 70px
+    );
+  mask-image: linear-gradient(0deg, black 55%, transparent 100%);
+}
+
+@keyframes custom-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes custom-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(40px, 115vh) rotate(260deg);
+    opacity: 0.2;
+  }
+}
+
+/* Without an uploaded background, keep panels mostly solid so the built-in
+   night scene only peeks through — data-dense screens stay readable. */
+[data-theme-mode="custom"] [data-slot="sidebar-container"],
+[data-theme-mode="custom"] [data-slot="sidebar-inset"] {
+  background-color: color-mix(in oklch, var(--background) 86%, transparent);
+}
+
+[data-theme-mode="custom"] [data-slot="sidebar-container"] {
+  backdrop-filter: blur(10px);
+}
+
+/* With an uploaded background: make the whole app show the wallpaper through.
+   Rather than chase every nested panel, we re-declare the shadcn surface tokens
+   themselves as translucent — every `bg-background`/`bg-card`/`bg-sidebar`/… in
+   the app reads these vars, so they all go see-through at once and the fixed
+   .custom-scene (z-index:-1) shows behind. --custom-surface-opacity (0.3..1) is
+   set on <html> by CustomBackdrop; the SOLID base hexes mirror the palette block
+   above. A blur on the big containers keeps text legible over a busy photo. */
+:root.dark[data-theme-mode="custom"][data-custom-bg="1"] {
+  --op: calc(var(--custom-surface-opacity, 0.8) * 100%);
+  --background: color-mix(in oklch, #0d0e12 var(--op), transparent);
+  --card: color-mix(in oklch, #15161b var(--op), transparent);
+  --popover: color-mix(in oklch, #191a20 var(--op), transparent);
+  --secondary: color-mix(in oklch, #24262e var(--op), transparent);
+  --muted: color-mix(in oklch, #1d1f26 var(--op), transparent);
+  --sidebar: color-mix(in oklch, #111217 var(--op), transparent);
+}
+
+/* body paints bg-background; with the token now translucent the scene shows,
+   but also drop any residual paint so nothing opaque remains underneath. */
+[data-theme-mode="custom"][data-custom-bg="1"] body {
+  background-color: transparent;
+}
+
+/* Blur the large chrome containers (not every card) — cheap and enough to keep
+   foreground text readable over the wallpaper. Also override the solid-ish base
+   rule above so these follow the translucent tokens / opacity slider. */
+[data-theme-mode="custom"][data-custom-bg="1"] [data-slot="sidebar-inset"] {
+  background-color: var(--background);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme-mode="custom"][data-custom-bg="1"] [data-slot="sidebar-container"] {
+  background-color: var(--sidebar);
+  backdrop-filter: blur(12px);
+}
+
+/* Mascot widget */
+.custom-mascot {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  /* The whole widget drags via pointer events; stop the browser's native
+     image/link drag and text selection so grabbing the center works too. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.custom-mascot :where(img, video, a) {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.custom-mascot:active {
+  cursor: grabbing;
+}
+
+.custom-mascot__close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--popover);
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.custom-mascot:hover .custom-mascot__close,
+.custom-mascot:focus-within .custom-mascot__close {
+  opacity: 1;
+}
+
+.custom-mascot__close:hover {
+  color: var(--foreground);
+}
+
+.custom-mascot__bubble {
+  position: relative;
+  max-width: 220px;
+  margin-bottom: 0.35rem;
+  padding: 0.5rem 1.4rem 0.5rem 0.75rem;
+  border-radius: 14px;
+  border-bottom-right-radius: 4px;
+  background: color-mix(in oklch, var(--popover) 92%, transparent);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--popover-foreground);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  animation: custom-bubble-in 0.25s ease-out;
+}
+
+@keyframes custom-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.custom-mascot__avatar {
+  display: block;
+  width: var(--custom-mascot-size, 88px);
+  height: var(--custom-mascot-size, 88px);
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--card);
+  border: 3px solid var(--primary);
+  box-shadow:
+    0 0 0 4px color-mix(in oklch, var(--primary) 25%, transparent),
+    0 4px 28px color-mix(in oklch, var(--primary) 55%, transparent);
+  transition: transform 0.15s ease-out;
+  animation: custom-mascot-idle 3.2s ease-in-out infinite;
+}
+
+@keyframes custom-mascot-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* "Wave" greeting: works on any avatar content (logo, uploaded photo, GIF),
+   since it animates the avatar frame itself rather than a hand-drawn limb. */
+.custom-mascot--waving .custom-mascot__avatar {
+  animation: custom-mascot-wave 0.6s ease-in-out 1;
+}
+
+@keyframes custom-mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(6deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(-3deg) scale(1.04);
+  }
+}
+
+.custom-mascot:hover .custom-mascot__avatar {
+  transform: scale(1.06);
+}
+
+.custom-mascot__avatar img,
+.custom-mascot__avatar video {
+  width: 100%;
+  height: 100%;
+  /* contain, not cover: an uploaded character/logo should show in full,
+     not get cropped to fill a circle. */
+  object-fit: contain;
+}
+
+/* ARTEX logo default: give it breathing room against the --card backing
+   instead of filling the circle edge-to-edge like an uploaded photo would. */
+.custom-mascot__avatar img[alt="ARTEX"] {
+  padding: 14px;
+}
+
+.custom-mascot__dismiss {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  line-height: 1;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.custom-mascot__dismiss:hover {
+  color: var(--foreground);
+}
