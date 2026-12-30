@@ -1,27 +1,21 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src=".github/assets/avatar-toc-xanh.gif" width="180" alt="avatar" />
 
 # ARTEX
 
 **Autonomous penetration testing that keeps its receipts.**
 
-
 Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
 and every finding stays bound to the assets and HTTP traffic that prove it.
 
-[![Release](https://badgen.net/github/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
+[![License](https://img.shields.io/github/license/fee-191/artex?color=6b34db)](LICENSE)
 
-[Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
-
-[![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
+[Quick start](#quick-start) · [Install guide](INSTALL.md) · [How it works](#how-it-works) · [Configuration](#configuration) · [Security](SECURITY.md)
 
 </div>
+
+Fork của [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), giữ giấy phép AGPL-3.0. Bản này thêm theme Custom (upload ảnh/video làm nền và mascot) và trang hướng dẫn tiếng Việt trong app.
 
 ---
 
@@ -50,13 +44,15 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/fee-191/artex.git
+cd artex
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (and optionally an LLM key)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d            # starts PostgreSQL, the panel and the runner
 ```
+
+Bản fork này cài bằng cách build từ source (các bước trên). Prebuilt image và release zip chỉ có ở repo gốc, không áp dụng cho fork.
 
 The `artex-worker` and `artex-egress-proxy` images are build-only services: the runner
 instantiates them per task from the Docker socket, and a plain `docker compose up -d --build`
@@ -76,10 +72,48 @@ docker compose logs artex | grep "Setup token"
 > `artex` container crash-loops on the isolation self-test. See
 > [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
 
-> Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
-> Registry at `ghcr.io/baarai/artex`; `0.7.1` and later pull anonymously. For pulling the
-> prebuilt image and all other installation paths (script, binaries, source, release archives),
-> see [Installation](#installation).
+> Prebuilt image và release binary (`ghcr.io/baarai/artex`, phần Releases) là của repo gốc, không có
+> thay đổi của fork này. Fork chỉ cài bằng build từ source như trên. Các cách cài khác (script,
+> source, release archive) đều build từ source nên dùng được, xem [Installation](#installation).
+
+---
+
+## Expose it with a free Cloudflare Tunnel
+
+ARTEX nghe ở `127.0.0.1:8787`. Để mở ra Internet an toàn mà không cần public IP hay mở cổng,
+dùng Cloudflare Tunnel (gói free). Cần một domain đã trỏ nameserver về Cloudflare.
+
+```bash
+# 1. Cài cloudflared, đăng nhập (mở trình duyệt chọn domain)
+cloudflared tunnel login
+
+# 2. Tạo tunnel, lấy tunnel ID + file credentials trong ~/.cloudflared/
+cloudflared tunnel create artex
+
+# 3. Trỏ hostname vào tunnel
+cloudflared tunnel route dns artex artex.your-domain.com
+```
+
+Tạo `~/.cloudflared/config.yml`:
+
+```yaml
+tunnel: <tunnel-id>
+credentials-file: /root/.cloudflared/<tunnel-id>.json
+ingress:
+  - hostname: artex.your-domain.com
+    service: http://localhost:8787
+  - service: http_status:404
+```
+
+```bash
+# Chạy như service, tự khởi động lại khi reboot
+cloudflared service install
+systemctl enable --now cloudflared
+```
+
+Giờ `https://artex.your-domain.com` ra thẳng panel, Cloudflare lo TLS. Vì panel không có xác thực
+mạnh ngoài setup token, nên **đặt thêm Cloudflare Access** (Zero Trust → Access → Applications) để
+chỉ email/nhóm của bạn mới vào được, trước khi để nó công khai.
 
 ---
 
@@ -378,11 +412,15 @@ worker remains confined to the intent it claimed.
 > Requires **PostgreSQL**; exploration requires an **LLM** (`ANTHROPIC_API_KEY` or
 > `OPENAI_API_KEY`, also configurable in the UI).
 
+> Lưu ý cho fork: các cách build từ source (script, Compose checkout build, build binary, release
+> archive) dùng được và sẽ có đủ thay đổi của fork. Cách pull prebuilt GHCR image và tải binary từ
+> Releases là của repo gốc `BaaRai/ARTEX`, không có thay đổi của fork, bỏ qua nếu muốn bản fork.
+
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/fee-191/artex.git
+cd artex
 ./install.sh
 ```
 
@@ -402,8 +440,8 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/fee-191/artex.git
+cd artex
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -1059,7 +1097,7 @@ Your data is unaffected: `./data`, the `pgdata` volume and `./skills` are not pa
 #### Option 1: one-click update script
 
 ```bash
-cd ARTEX
+cd artex
 ./update.sh
 ```
 
@@ -1070,7 +1108,7 @@ frontend static assets, then recompile `./artex`; restart the process for it to 
 #### Option 2: Docker (Compose or GHCR image)
 
 ```bash
-cd ARTEX
+cd artex
 git pull
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy

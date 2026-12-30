@@ -5,7 +5,7 @@ export function resolveThemeMode(mode: ThemeMode): ResolvedThemeMode {
     const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
     return prefersDark ? "dark" : "light";
   }
-  return mode === "dark" ? "dark" : "light";
+  return mode === "dark" || mode === "custom" ? "dark" : "light";
 }
 
 export function applyThemeMode(mode: ThemeMode): ResolvedThemeMode {

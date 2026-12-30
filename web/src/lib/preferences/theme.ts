@@ -4,6 +4,7 @@ export const THEME_MODE_OPTIONS = [
   { label: t("Light"), value: "light" },
   { label: t("Dark"), value: "dark" },
   { label: t("System"), value: "system" },
+  { label: t("Custom"), value: "custom" },
 ] as const;
 
 export const THEME_MODE_VALUES = THEME_MODE_OPTIONS.map((o) => o.value);

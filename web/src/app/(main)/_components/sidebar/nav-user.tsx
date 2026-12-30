@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { EllipsisVertical, KeyRound, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { EllipsisVertical, KeyRound, LogOut, Monitor, Moon, Settings, Sparkles, Sun, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -29,6 +29,7 @@ const THEME_MODES = [
   { value: "light", label: t("Light"), icon: Sun },
   { value: "dark", label: t("Dark"), icon: Moon },
   { value: "system", label: t("System"), icon: Monitor },
+  { value: "custom", label: t("Custom"), icon: Sparkles },
 ] as const;
 
 export function NavUser({

@@ -2,6 +2,7 @@ import {
   Activity,
   Ban,
   BellRing,
+  BookOpen,
   Bot,
   Brain,
   Bug,
@@ -72,6 +73,7 @@ export const sidebarItems: NavGroup[] = [
     items: [
       { id: "dashboard", title: t("Dashboard"), url: "/dashboard", icon: LayoutDashboard },
       { id: "chat", title: t("Chat"), url: "/chat", icon: MessageSquare },
+      { id: "guide", title: t("Operator Guide"), url: "/guide", icon: BookOpen },
     ],
   },
   {

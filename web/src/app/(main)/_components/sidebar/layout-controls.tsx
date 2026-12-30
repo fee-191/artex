@@ -24,6 +24,8 @@ import { THEME_PRESET_OPTIONS, type ThemeMode, type ThemePreset } from "@/lib/pr
 import { applyThemePreset } from "@/lib/preferences/theme-utils";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
+import { CustomThemeUploadPanel } from "./custom-theme-upload-panel";
+
 // The preferences panel. It has no button of its own: the sidebar profile menu
 // opens it and the profile button is its anchor (children).
 export function LayoutControls({
@@ -214,8 +216,13 @@ export function LayoutControls({
                 <ToggleGroupItem value="system" aria-label={t("System")}>
                   {t("System")}
                 </ToggleGroupItem>
+                <ToggleGroupItem value="custom" aria-label={t("Custom")}>
+                  {t("Custom")}
+                </ToggleGroupItem>
               </ToggleGroup>
             </div>
+
+            {themeMode === "custom" && <CustomThemeUploadPanel />}
 
             <div className="space-y-1">
               <Label className="font-medium text-xs">{t("Page Layout")}</Label>
